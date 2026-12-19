@@ -473,6 +473,9 @@ class TestClient(httpx.Client):
         )
         if headers is None:
             headers = {}
+        else:
+            # Copy so the caller's dict is not mutated by the default below.
+            headers = dict(headers)
         headers.setdefault("user-agent", "testclient")
         super().__init__(
             base_url=base_url,

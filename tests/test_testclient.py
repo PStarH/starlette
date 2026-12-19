@@ -87,6 +87,20 @@ def test_testclient_headers_behavior() -> None:
     assert client.headers.get("Authentication") == "Bearer 123"
 
 
+def test_testclient_does_not_mutate_caller_headers() -> None:
+    """
+    The caller's headers mapping must not be modified by the client.
+    """
+    headers = {"Authentication": "Bearer 123"}
+    original = dict(headers)
+
+    client = TestClient(mock_service, headers=headers)
+
+    assert client.headers.get("user-agent") == "testclient"
+    assert client.headers.get("Authentication") == "Bearer 123"
+    assert headers == original
+
+
 def test_use_testclient_as_contextmanager(test_client_factory: TestClientFactory, anyio_backend_name: str) -> None:
     """
     This test asserts a number of properties that are important for an
